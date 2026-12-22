@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creative Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="studio">
+    <header>
+      <h1>Creative Studio</h1>
+      <p>Turn your ideas into images with AI.</p>
+    </header>
+
+    <section id="chat" aria-live="polite">
+      <p>Describe the image you'd like to create.</p>
+    </section>
+
+    <form id="prompt-form">
+      <textarea id="prompt" placeholder="Create a product photo of a coffee mug..." required></textarea>
+      <button id="send" type="submit">Generate image</button>
+    </form>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
