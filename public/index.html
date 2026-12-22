@@ -9,18 +9,33 @@
 <body>
   <main class="studio">
     <header>
-      <h1>Creative Studio</h1>
-      <p>Turn your ideas into images with AI.</p>
+      <div class="heading">
+        <div>
+          <span class="badge">Powered by fal Agent</span>
+          <h1>Creative Studio</h1>
+          <p>Imagine. Create. Refine.</p>
+        </div>
+        <button type="button" id="new-chat">New chat</button>
+      </div>
     </header>
 
-    <section id="chat" aria-live="polite">
-      <p>Describe the image you'd like to create.</p>
+    <section id="starter">
+      <h2>What would you like to create?</h2>
+      <p>Start with an idea, or try one of these creative briefs.</p>
+      <div class="suggestions">
+        <button type="button" data-prompt="Create one premium product photo of a ceramic mug on a warm neutral background.">Product photography</button>
+        <button type="button" data-prompt="Create one clean, minimal promotional poster for a fictional coffee brand.">Marketing poster</button>
+        <button type="button" data-prompt="Create one cinematic landscape image with soft evening light.">Creative concept</button>
+      </div>
     </section>
 
+    <section id="chat" aria-live="polite"></section>
+
     <form id="prompt-form">
-      <textarea id="prompt" placeholder="Create a product photo of a coffee mug..." required></textarea>
-      <button id="send" type="submit">Generate image</button>
+      <textarea id="prompt" aria-label="Creative prompt" placeholder="Describe your idea or ask for a revision..." required></textarea>
+      <button id="send" type="submit">Send</button>
     </form>
+    <small>Generations may use fal credits.</small>
   </main>
   <script src="app.js"></script>
 </body>
