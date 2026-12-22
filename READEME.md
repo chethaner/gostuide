@@ -1,39 +1,34 @@
 # Creative Studio
 
-A chat-based AI image-generation web app designed to help users turn creative ideas into visual content.
+A conversational AI creative workspace using the fal Agent SDK.
 
-## Tech Stack
-- HTML, CSS and JavaScript
-- Node.js and Express
-- fal Agent SDK (@fal-ai/client)
+## Version 1
+- Chat interface with creative starter prompts
+- Image generation through the fal Agent SDK
+- Real agent progress and media display
+- Follow-up prompts in the same conversation
+- Agent clarification and approval controls
+- Error handling and task reconnection
 
-## How to Run
+## Version 2 (priority order)
+1. Saved conversations and generations — resume ideas later.
+2. Reference image and video uploads — edit existing creative assets.
+3. Verified video-generation workflow — support motion content.
+4. Model and cost controls — give users more creative and budget flexibility.
+5. Authentication — support secure multi-user access.
+
+## Setup
 1. Install Node.js 22.22 or later.
-2. Run npm install in the project directory.
-3. Copy .env.example to .env.
-4. Set FAL_KEY to a fal API key with the AGENT preset.
-5. Run npm start.
-6. Open http://127.0.0.1:3000 in your browser.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env`.
+4. Set `FAL_KEY` to a valid fal key with the AGENT preset and available credits.
+5. Run `npm start`.
+6. Open http://127.0.0.1:3000.
 
-## How It Works
-The browser submits a text prompt to the Express backend.
-The backend uses the fal Agent SDK to generate images and streams progress to the browser. Image results appear in the chat.
+## Architecture
+Browser → Express backend → fal Agent SDK → generated media and progress → chat interface.
 
-## V1 Features
-- Text prompt and chat interface
-- Agent SDK integration
-- Live status updates
-- Image output in chat
-- Basic validation and error handling
+The API key is stored only on the backend and excluded from Git. The application currently runs locally.
 
-## V2 Improvements
-- Video generation
-- Reference image uploads
-- Conversation history
-- Handling agent questions and approvals
-- Improved recovery and cost controls
-
-## Current Testing Status
-The local server starts successfully. Live image generation has not yet been verified because my fal account has zero credits and the AGENT permission preset is unavailable.
-
-API credentials are stored locally and excluded from Git.
+## Verification Status
+Local server, chat submission and account-error handling have been verified. Real media generation, agent clarification, approvals, refinement, and recovery still require end-to-end testing with valid fal access.
