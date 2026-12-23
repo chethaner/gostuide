@@ -100,6 +100,40 @@ app.get('/api/resume/:id', (req, res) => {
   );
 });
 
+let lastFreeRequest = 0;
+
+app.post('/api/free-image', async (req, res) => {
+  const prompt = req.body?.prompt?.trim();
+  if (!prompt || prompt.length > 1000) {
+    return res.status(400).json({ error: 'Enter a valid prompt.' });
+  }
+
+  if (Date.now() - lastFreeRequest < 45000) {
+    return res.status(429).json({ error: 'Wait 45 seconds between free images.' });
+  }
+  lastFreeRequest = Date.now();
+
+  try {
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=512&height=512`;
+    const result = await fetch(url, {
+      signal: AbortSignal.timeout(90000)
+    });
+    const type = result.headers.get('content-type')?.split(';')[0];
+
+    if (!result.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) {
+      return res.status(502).json({ error: 'Free image provider unavailable.' });
+    }
+
+    const bytes = Buffer.from(await result.arrayBuffer());
+    res.json({
+      provider: 'Pollinations Classic',
+      imageUrl: `data:${type};base64,${bytes.toString('base64')}`
+    });
+  } catch {
+    res.status(502).json({ error: 'Image generation failed. Try later.' });
+  }
+});
+
 app.listen(3000, '127.0.0.1', () => {
   console.log('Server running at http://127.0.0.1:3000');
 });

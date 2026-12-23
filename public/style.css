@@ -1,10 +1,12 @@
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: system-ui, sans-serif;
   background: radial-gradient(ellipse at top, #272039, #101117 55%);
   color: #f4f3f8;
 }
+
 .studio {
   max-width: 1000px;
   margin: auto;
@@ -14,15 +16,26 @@ body {
   flex-direction: column;
   gap: 20px;
 }
+
 .heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
-header { border-bottom: 1px solid #363347; padding-bottom: 20px; }
-header h1 { font-size: clamp(28px, 5vw, 42px); margin: 12px 0 0; }
+
+header {
+  border-bottom: 1px solid #363347;
+  padding-bottom: 20px;
+}
+
+header h1 {
+  font-size: clamp(28px, 5vw, 42px);
+  margin: 12px 0 0;
+}
+
 header p, #starter p, small { color: #aaa7b9; }
+
 .badge {
   background: #372c52;
   color: #d5c5ff;
@@ -30,14 +43,22 @@ header p, #starter p, small { color: #aaa7b9; }
   border-radius: 99px;
   font-size: 13px;
 }
+
 #starter {
   border: 1px solid #373343;
   border-radius: 20px;
   padding: 22px;
   background: #1b1925;
 }
+
 #starter h2 { margin-top: 0; }
-.suggestions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 button {
   background: #b5a2ff;
   color: #161121;
@@ -47,18 +68,28 @@ button {
   font-weight: 650;
   cursor: pointer;
 }
+
 .suggestions button, #new-chat {
   background: #30283f;
   color: #f4edff;
   border: 1px solid #524668;
 }
+
 button:hover { filter: brightness(1.12); }
 button:disabled { opacity: .5; cursor: not-allowed; }
-button:focus-visible, textarea:focus-visible, input:focus-visible {
+
+button:focus-visible, textarea:focus-visible,
+input:focus-visible, select:focus-visible {
   outline: 2px solid #d4bbff;
   outline-offset: 3px;
 }
-#chat { flex: 1; min-height: 160px; overflow-wrap: anywhere; }
+
+#chat {
+  flex: 1;
+  min-height: 160px;
+  overflow-wrap: anywhere;
+}
+
 .message {
   padding: 16px 20px;
   margin: 0 0 14px;
@@ -68,30 +99,74 @@ button:focus-visible, textarea:focus-visible, input:focus-visible {
   background: #211d2b;
   border: 1px solid #393345;
 }
+
 .user {
   margin-left: auto;
   width: fit-content;
   max-width: 90%;
   background: #3d2f61;
 }
-.assistant { margin-right: auto; max-width: 95%; }
+
+.assistant {
+  margin-right: auto;
+  max-width: 95%;
+}
+
 .message img, .message video {
   display: block;
   max-width: 100%;
   border-radius: 12px;
   margin-top: 12px;
 }
+
 .message button { margin: 8px 8px 0 0; }
-fieldset { border: 1px solid #575064; border-radius: 12px; margin: 12px 0; }
-fieldset input:not([type=radio]):not([type=checkbox]) {
-  width: 100%; padding: 10px; color: white; background: #15131d;
-  border: 1px solid #575064; border-radius: 8px;
+
+fieldset {
+  border: 1px solid #575064;
+  border-radius: 12px;
+  margin: 12px 0;
 }
-form { display: flex; gap: 12px; }
+
+fieldset input:not([type=radio]):not([type=checkbox]) {
+  width: 100%;
+  padding: 10px;
+  color: white;
+  background: #15131d;
+  border: 1px solid #575064;
+  border-radius: 8px;
+}
+
+#prompt-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: #1b1925;
+  border: 1px solid #494157;
+  border-radius: 20px;
+}
+
+#prompt-form label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #aaa7b9;
+}
+
+#provider {
+  background: #30283f;
+  color: #f4edff;
+  border: 1px solid #524668;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font: inherit;
+  max-width: 100%;
+}
+
 textarea {
   min-width: 0;
-  flex: 1;
-  min-height: 84px;
+  width: 100%;
+  min-height: 100px;
   padding: 16px;
   border: 1px solid #494157;
   background: #211d2b;
@@ -100,10 +175,18 @@ textarea {
   font: inherit;
   resize: vertical;
 }
+
+#send {
+  align-self: end;
+  padding: 16px 24px;
+}
+
 small { font-size: 12px; }
+
 @media (max-width: 600px) {
   .studio { padding: 16px; gap: 14px; }
-  form { flex-direction: column; }
+  #prompt-form { grid-template-columns: 1fr; }
+  #provider, #send { width: 100%; }
   .suggestions button { width: 100%; }
   .heading { align-items: flex-start; }
   .user, .assistant { max-width: 100%; }

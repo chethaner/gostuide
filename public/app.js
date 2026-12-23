@@ -196,16 +196,51 @@ function renderQuestions() {
   }
 }
 
+async function runFree(prompt, reply) {
+  busy = true;
+  send.disabled = true;
+  try {
+    const response = await fetch('/api/free-image', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt })
+    });
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Generation failed');
+    }
+
+    reply.textContent = 'Generated with Pollinations (Free Image Mode)';
+    const img = document.createElement('img');
+    img.src = data.imageUrl;
+    img.alt = 'Generated image';
+    img.style.maxWidth = '100%';
+    reply.appendChild(img);
+  } catch (error) {
+    reply.textContent = error.message;
+  } finally {
+    busy = false;
+    send.disabled = false;
+  }
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   const prompt = input.value.trim();
   if (!prompt || busy || pending.length) return;
 
+  const provider = document.querySelector('#provider').value;
   responseId = null;
   addMessage(prompt, 'user');
   input.value = '';
-  run('/api/generate', { prompt, conversationId },
-    addMessage('Connecting to agent...', 'assistant'));
+
+  if (provider === 'free') {
+    runFree(prompt, addMessage('Generating free image...', 'assistant'));
+  } else {
+    run('/api/generate', { prompt, conversationId },
+      addMessage('Connecting to fal Agent...', 'assistant'));
+  }
 });
 
 document.querySelectorAll('[data-prompt]').forEach(button => {

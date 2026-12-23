@@ -11,7 +11,7 @@
     <header>
       <div class="heading">
         <div>
-          <span class="badge">Powered by fal Agent</span>
+          <span class="badge">fal Agent + Free Image Mode</span>
           <h1>Creative Studio</h1>
           <p>Imagine. Create. Refine.</p>
         </div>
@@ -32,10 +32,15 @@
     <section id="chat" aria-live="polite"></section>
 
     <form id="prompt-form">
+      <label for="provider">Generation provider</label>
+      <select id="provider">
+        <option value="fal">fal Agent (Primary)</option>
+        <option value="free">Pollinations (Free Image)</option>
+      </select>
       <textarea id="prompt" aria-label="Creative prompt" placeholder="Describe your idea or ask for a revision..." required></textarea>
       <button id="send" type="submit">Send</button>
     </form>
-    <small>Generations may use fal credits.</small>
+    <small>Fal uses credits. Pollinations is an image-only fallback, limited to one request every 45 seconds.</small>
   </main>
   <script src="app.js"></script>
 </body>
