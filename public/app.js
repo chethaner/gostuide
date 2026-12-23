@@ -217,6 +217,15 @@ async function runFree(prompt, reply) {
     img.alt = 'Generated image';
     img.style.maxWidth = '100%';
     reply.appendChild(img);
+
+    const download = document.createElement('a');
+    download.href = data.imageUrl;
+    const ext = data.imageUrl.startsWith('data:image/png') ? 'png'
+      : data.imageUrl.startsWith('data:image/webp') ? 'webp' : 'jpg';
+    download.download = `creative-studio-${Date.now()}.${ext}`;
+    download.textContent = 'Download image';
+    download.className = 'download-image';
+    reply.appendChild(download);
   } catch (error) {
     reply.textContent = error.message;
   } finally {
