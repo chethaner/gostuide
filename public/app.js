@@ -2,6 +2,115 @@ const form = document.querySelector('#prompt-form');
 const input = document.querySelector('#prompt');
 const chat = document.querySelector('#chat');
 const send = document.querySelector('#send');
+const providerSelect = document.querySelector('#provider');
+
+const referenceRow = document.createElement('div');
+referenceRow.style.gridColumn = '1 / -1';
+const referenceLabel = document.createElement('label');
+referenceLabel.htmlFor = 'reference-url';
+referenceLabel.textContent = 'Reference image URL (optional, for editing)';
+const referenceInput = document.createElement('input');
+referenceInput.id = 'reference-url';
+referenceInput.type = 'url';
+referenceInput.placeholder = 'https://...';
+Object.assign(referenceInput.style, {
+  display: 'block',
+  width: '100%',
+  marginTop: '8px',
+  padding: '12px',
+  background: '#211d2b',
+  color: 'white',
+  border: '1px solid #494157',
+  borderRadius: '12px',
+  font: 'inherit'
+});
+const fileLabel = document.createElement('label');
+fileLabel.htmlFor = 'reference-file';
+fileLabel.textContent = 'Or choose a local image (PNG, JPG, WebP; max 10 MB)';
+fileLabel.style.display = 'block';
+fileLabel.style.marginTop = '12px';
+
+const fileInput = document.createElement('input');
+fileInput.id = 'reference-file';
+fileInput.type = 'file';
+fileInput.accept = 'image/png,image/jpeg,image/webp';
+fileInput.style.display = 'block';
+fileInput.style.marginTop = '8px';
+fileInput.style.maxWidth = '100%';
+
+const uploadButton = document.createElement('button');
+uploadButton.type = 'button';
+uploadButton.textContent = 'Upload reference';
+uploadButton.style.marginTop = '8px';
+
+const uploadStatus = document.createElement('p');
+uploadStatus.setAttribute('role', 'status');
+uploadStatus.style.margin = '8px 0 0';
+
+fileInput.addEventListener('change', () => {
+  referenceInput.value = '';
+  uploadStatus.textContent = fileInput.files.length
+    ? 'Image selected. Click Upload reference.'
+    : '';
+});
+
+uploadButton.onclick = async () => {
+  if (busy || pending.length || send.disabled) return;
+  const file = fileInput.files[0];
+  if (!file) {
+    uploadStatus.textContent = 'Choose an image first.';
+    return;
+  }
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      file.size > 10 * 1024 * 1024) {
+    uploadStatus.textContent = 'Choose a PNG, JPG or WebP file up to 10 MB.';
+    return;
+  }
+  busy = true;
+  send.disabled = true;
+  providerSelect.disabled = true;
+  uploadButton.disabled = true;
+  fileInput.disabled = true;
+  uploadStatus.textContent = 'Uploading image to fal…';
+  try {
+    const response = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type },
+      body: file
+    });
+    const data = await response.json();
+    if (!response.ok || !data.url) {
+      throw new Error(data.error || 'Upload failed');
+    }
+    referenceInput.value = data.url;
+    uploadStatus.textContent = 'Image attached. Enter your editing instructions.';
+    input.focus();
+  } catch (error) {
+    uploadStatus.textContent = error.message;
+  } finally {
+    busy = false;
+    send.disabled = false;
+    providerSelect.disabled = false;
+    uploadButton.disabled = false;
+    fileInput.disabled = false;
+  }
+};
+
+referenceRow.append(referenceLabel, referenceInput, fileLabel, fileInput, uploadButton, uploadStatus);
+form.insertBefore(referenceRow, input);
+
+function updateProvider() {
+  const isFree = providerSelect.value === 'free';
+  referenceRow.hidden = isFree;
+  referenceInput.disabled = isFree;
+  if (isFree) {
+    referenceInput.value = '';
+    fileInput.value = '';
+    uploadStatus.textContent = '';
+  }
+}
+providerSelect.addEventListener('change', updateProvider);
+updateProvider();
 
 let conversationId = null;
 let responseId = null;
@@ -25,8 +134,15 @@ function display(data, reply) {
     pending = data.pendingInputs.filter(item => item.status === 'pending');
   }
 
-  reply.textContent = data.error ||
-    `Status: ${data.phase || data.status || 'working'}\n${data.text || ''}`;
+  const finished = data.status === 'completed' || data.phase === 'finished';
+  const hasImages = (data.media || []).some(file => file.mimeType?.startsWith('image/'));
+  if (data.error) {
+    reply.textContent = data.error;
+  } else if (finished && hasImages) {
+    reply.textContent = 'Completed. Your image is ready.';
+  } else {
+    reply.textContent = `Status: ${data.phase || data.status || 'working'}\n${data.text || ''}`;
+  }
 
   for (const operation of data.operations || []) {
     const progress = document.createElement('p');
@@ -43,6 +159,59 @@ function display(data, reply) {
       img.src = file.url;
       img.alt = 'Generated image';
       reply.appendChild(img);
+
+      const download = document.createElement('a');
+      download.href = file.url;
+      download.target = '_blank';
+      download.rel = 'noopener noreferrer';
+      download.className = 'download-image';
+      download.textContent = 'Download image';
+
+      download.onclick = async (event) => {
+        event.preventDefault();
+        if (download.dataset.busy === 'true') return;
+        download.dataset.busy = 'true';
+        download.textContent = 'Downloading…';
+        try {
+          const response = await fetch(file.url);
+          if (!response.ok) throw new Error('Download failed');
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const ext = blob.type === 'image/png' ? 'png'
+            : blob.type === 'image/webp' ? 'webp'
+            : blob.type === 'image/gif' ? 'gif' : 'jpg';
+          link.href = url;
+          link.download = `creative-studio-${Date.now()}.${ext}`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          download.textContent = 'Download image';
+        } catch {
+          download.textContent = 'Open image to save';
+          download.onclick = null;
+        } finally {
+          download.dataset.busy = 'false';
+        }
+      };
+      reply.appendChild(download);
+
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.textContent = 'Edit this image';
+      edit.onclick = () => {
+        if (busy || pending.length || send.disabled) return;
+        providerSelect.value = 'fal';
+        updateProvider();
+        referenceInput.value = file.url;
+        fileInput.value = '';
+        uploadStatus.textContent = 'Generated image attached.';
+        input.placeholder = 'Describe what you want to change...';
+        input.focus();
+        form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+      reply.appendChild(edit);
     } else if (file.mimeType?.startsWith('video/')) {
       const video = document.createElement('video');
       video.src = file.url;
@@ -68,7 +237,8 @@ async function run(url, body, reply) {
     } : {});
 
     if (!response.ok || !response.body) {
-      throw new Error('Request failed');
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || 'Request failed');
     }
 
     const reader = response.body.getReader();
@@ -96,7 +266,7 @@ async function run(url, body, reply) {
   } catch (error) {
     interrupted = true;
     console.error(error);
-    reply.textContent = 'Connection interrupted. Check the server.';
+    reply.textContent = error.message || 'Connection interrupted. Check the server.';
   } finally {
     busy = false;
     if (interrupted && responseId) showResume();
@@ -239,15 +409,42 @@ form.addEventListener('submit', event => {
   const prompt = input.value.trim();
   if (!prompt || busy || pending.length) return;
 
-  const provider = document.querySelector('#provider').value;
+  const provider = providerSelect.value;
+  const referenceUrl = provider === 'fal' ? referenceInput.value.trim() : '';
+  if (provider === 'fal' && fileInput.files.length && !referenceUrl) {
+    alert('Upload the selected reference image first.');
+    return;
+  }
+  if (referenceUrl) {
+    try {
+      const url = new URL(referenceUrl);
+      if (url.protocol !== 'https:' || url.username || url.password) {
+        throw new Error('Invalid URL');
+      }
+    } catch {
+      alert('Enter a valid HTTPS image URL.');
+      return;
+    }
+  }
   responseId = null;
-  addMessage(prompt, 'user');
+  const message = addMessage(prompt + (referenceUrl ? '\n[Reference image attached]' : ''), 'user');
+  if (referenceUrl) {
+    const preview = document.createElement('img');
+    preview.src = referenceUrl;
+    preview.alt = 'Reference image';
+    preview.style.maxHeight = '180px';
+    message.appendChild(preview);
+  }
   input.value = '';
+  referenceInput.value = '';
+  fileInput.value = '';
+  uploadStatus.textContent = '';
+  input.placeholder = 'Describe your idea or ask for a revision...';
 
   if (provider === 'free') {
     runFree(prompt, addMessage('Generating free image...', 'assistant'));
   } else {
-    run('/api/generate', { prompt, conversationId },
+    run('/api/generate', { prompt, conversationId, referenceUrl },
       addMessage('Connecting to fal Agent...', 'assistant'));
   }
 });
@@ -268,6 +465,10 @@ document.querySelector('#new-chat').addEventListener('click', () => {
   responseId = null;
   answerAttempt = null;
   chat.replaceChildren();
+  referenceInput.value = '';
+  fileInput.value = '';
+  uploadStatus.textContent = '';
   input.value = '';
+  input.placeholder = 'Describe your idea or ask for a revision...';
   input.focus();
 });

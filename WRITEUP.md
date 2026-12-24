@@ -1,23 +1,24 @@
 # Creative Studio — Product Engineering Write-up
 
-## Version 1
-- Creative chat with starter prompts and in-thread media.
-- fal Agent SDK integration: progress, follow-up messages, clarifications, approvals and recovery.
-- Explicit provider selection with a free image-only fallback.
-- Input validation, error handling and free-provider rate limiting.
+## User problem
+Creating or editing an image often means switching tools, learning model settings, and losing track of results. I wanted to make the experience conversational: describe an idea, review the agent's plan, receive an image, and refine or download it from the same workspace.
 
-## Version 2
-1. Saved conversations — return to previous creative work.
-2. Reference image uploads — edit existing assets.
-3. Verified video workflow — create motion content.
-4. Model and cost controls — allow informed generation choices.
-5. Authentication — support secure multi-user access.
+## Version 1 — what I chose and why
+- **Fal Agent chat:** users describe a creative goal in ordinary language rather than fill in technical forms.
+- **Progress, clarification and approval controls:** users can see what the agent is doing and respond when a decision is required.
+- **Image upload and editing:** users can reference their own image or refine an existing result.
+- **Media and downloads:** results appear in the conversation and can be saved locally.
+- **Error handling and reconnection:** interrupted tasks and provider refusals are surfaced rather than hidden.
+- **Protected reviewer access:** credentials stay server-side and new generation requests have a basic rate limit.
 
-## Problem and product decisions
-Users should be able to describe a creative idea naturally without learning complicated generation tools. I prioritized a focused chat experience, starter prompts and results displayed in the conversation. I chose image generation first to deliver the simplest useful workflow within the assignment time budget.
+## Version 2 — what comes next
+1. Persistent conversation history, so users can resume previous creative work.
+2. Upload optimization, to improve performance on slower connections.
+3. Video generation, once the required model access is available.
+4. Model and budget controls, to give users more control over cost and output.
+5. Multi-user authentication, to isolate user data and sessions.
 
-## Technical approach and trade-offs
-I used JavaScript, Node.js and Express, with the fal Agent SDK as the primary integration. API credentials remain on the server. During testing, my fal account returned a 403 access error and did not expose the required AGENT permission preset. I retained the fal integration and added an explicitly selectable Pollinations Classic fallback rather than abandoning the original architecture or silently switching providers. The fallback performs text-to-image generation only.
+## Trade-offs and what I learned
+I prioritized the complete image creation and editing flow over a larger feature list. Initially, fal account access was blocked, so I implemented a clearly labeled free-image fallback while keeping the Agent SDK integration. After receiving the restricted test key, I verified real image generation, upload, approval, editing and downloads using fal. Video was deferred because the key supports image models.
 
-## Verification and learnings
-I verified the local server, chat interface, graceful fal access-error handling, and real fallback image generation displayed within the app. Real fal generation and agent interactions still need an AGENT-enabled account to verify. I learned how to connect a frontend to multiple backend providers, manage API credentials and handle external service failures transparently.
+I learned how to process streamed agent responses, pass a reference image to a model, preserve backend credentials, and distinguish a completed generation from an earlier agent message. I also encountered content-screen refusals and slow uploads, which reinforced the importance of transparent errors and practical performance improvements.
